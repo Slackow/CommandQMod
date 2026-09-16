@@ -1,27 +1,18 @@
 package com.slackow.commandqmod.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Slice;
 
-import static com.mojang.blaze3d.platform.InputConstants.KEY_LSUPER;
-import static com.mojang.blaze3d.platform.InputConstants.KEY_RSUPER;
-
-@Mixin(LocalPlayer.class)
+@Mixin(Minecraft.class)
 public class LocalPlayerMixin {
-    @Inject(method = "drop", at = @At("HEAD"))
-    private void dropIfCommand(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalBooleanRef bl) {
-        if (!bl.get()) {
-            var window = Minecraft.getInstance().getWindow();
-            boolean isCommandDown = InputConstants.isKeyDown(window, KEY_LSUPER) || InputConstants.isKeyDown(window, KEY_RSUPER);
-            bl.set(isCommandDown);
-        }
+    @ModifyExpressionValue(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;hasControlDown()Z"),
+            slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyDrop:Lnet/minecraft/client/KeyMapping;", opcode = Opcodes.GETFIELD)))
+    private boolean dropIfCommand(boolean original) {
+        return original || InputConstants.isKeyDown(InputConstants.KEY_LGUI) || InputConstants.isKeyDown(InputConstants.KEY_RGUI);
     }
-
 }
