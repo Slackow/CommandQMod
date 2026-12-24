@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
-    @ModifyExpressionValue(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/input/KeyEvent;hasControlDown()Z"))
-    public boolean dropIfCommand(boolean original, @Local(argsOnly = true, name = "event") KeyEvent event) {
+    @ModifyExpressionValue(method = "getContainerClickButton(Lnet/minecraft/client/input/KeyEvent;)I", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/input/KeyEvent;hasControlDown()Z"))
+    private static boolean dropIfCommand(boolean original, @Local(argsOnly = true, name = "event") KeyEvent event) {
         return original || event.hasControlDownWithQuirk();
     }
 }
